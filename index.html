@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:#0f0f23;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:20px}
+.container{max-width:600px;margin:0 auto}
+h1{text-align:center;font-size:28px;margin-bottom:8px;background:linear-gradient(135deg,#f59e0b,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:#64748b;margin-bottom:32px;font-size:14px}
+.coin{display:flex;align-items:center;padding:16px 20px;background:#1a1a2e;border-radius:12px;margin-bottom:12px;border:1px solid #2a2a4a;transition:all .2s}
+.coin:hover{border-color:#f59e0b}
+.icon{font-size:32px;margin-right:16px}
+.info{flex:1}
+.name{font-weight:600;font-size:16px}
+.symbol{color:#64748b;font-size:13px;text-transform:uppercase}
+.price{text-align:right}
+.price .val{font-size:18px;font-weight:700}
+.price .change{font-size:13px}
+.up{color:#22c55e}
+.down{color:#ef4444}
+.refresh{display:block;margin:24px auto;padding:12px 32px;background:#f59e0b;color:#000;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:15px}
+.refresh:hover{background:#f97316}
+.loading{text-align:center;color:#64748b;padding:40px}
+.last-update{text-align:center;color:#475569;font-size:12px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🪙 Crypto Tracker</h1>
+<p class="subtitle">Real-time prices from CoinGecko</p>
+<div id="coins"><p class="loading">Loading prices...</p></div>
+<button class="refresh" onclick="fetchPrices()">🔄 Refresh</button>
+<p class="last-update" id="lastUpdate"></p>
+</div>
+<script>
+const coins=['bitcoin','ethereum','solana','cardano','dogecoin','ripple','polkadot','avalanche-2','chainlink','polygon'];
+const icons={bitcoin:'₿',ethereum:'Ξ',solana:'◎',cardano:'₳',dogecoin:'🐕',ripple:'✕',polkadot:'●',avalanche-2:'🔺',chainlink:'⬡',polygon:'⬡'};
+async function fetchPrices(){
+document.getElementById('coins').innerHTML='<p class="loading">Loading...</p>';
+try{
+const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+coins.join(',')+'&vs_currencies=usd&include_24hr_change=true');
+const d=await r.json();
+let html='';
+coins.forEach(c=>{
+if(!d[c])return;
+const p=d[c].usd;
+const ch=d[c].usd_24h_change||0;
+const cls=ch>=0?'up':'down';
+const arrow=ch>=0?'▲':'▼';
+html+=`<div class="coin"><div class="icon">${icons[c]||'🪙'}</div><div class="info"><div class="name">${c.charAt(0).toUpperCase()+c.slice(1)}</div><div class="symbol">${c}</div></div><div class="price"><div class="val">$${p.toLocaleString()}</div><div class="change ${cls}">${arrow} ${Math.abs(ch).toFixed(2)}%</div></div></div>`;
+});
+document.getElementById('coins').innerHTML=html;
+document.getElementById('lastUpdate').textContent='Last update: '+new Date().toLocaleTimeString();
+}catch(e){
+document.getElementById('coins').innerHTML='<p class="loading">Error loading prices. Try again.</p>';
+}
+}
+fetchPrices();
+setInterval(fetchPrices,60000);
+</script>
+</body>
+</html>
